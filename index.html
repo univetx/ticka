@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <title>Ticka</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- Connexion / inscription -->
+  <main id="auth" class="auth" hidden>
+    <form id="auth-form" class="auth-card" autocomplete="on" novalidate>
+      <div class="logo" aria-hidden="true">T</div>
+      <h1 id="auth-title" class="brand">Ticka</h1>
+      <p id="auth-sub" class="muted">Discutez avec vos proches, simplement.</p>
+
+      <label class="field" id="name-field" hidden>
+        <span>Votre nom</span>
+        <input id="auth-name" name="name" type="text" maxlength="40" autocomplete="name" placeholder="Awa Traoré">
+      </label>
+      <label class="field">
+        <span>Numéro de téléphone</span>
+        <input id="auth-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+226 68 88 48 14" required>
+      </label>
+      <label class="field">
+        <span>Mot de passe</span>
+        <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="6 caractères minimum" required>
+      </label>
+
+      <p id="auth-error" class="error" role="alert" hidden></p>
+      <button id="auth-submit" class="btn primary" type="submit">Se connecter</button>
+      <button id="auth-toggle" class="btn link" type="button">Pas de compte ? Créer un compte</button>
+    </form>
+  </main>
+
+  <!-- Application -->
+  <div id="app" class="app" hidden>
+    <aside class="sidebar" aria-label="Discussions">
+      <header class="bar">
+        <h1 class="brand small">Ticka</h1>
+        <div class="bar-actions">
+          <button id="btn-profile" class="icon-btn" aria-label="Mon profil">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+          </button>
+        </div>
+      </header>
+      <div id="conn-banner" class="banner" hidden>Connexion en cours…</div>
+      <ul id="conv-list" class="conv-list"></ul>
+      <p id="conv-empty" class="empty" hidden>Aucune discussion pour l'instant.<br>Appuyez sur « + » pour écrire à quelqu'un grâce à son numéro.</p>
+      <button id="btn-new" class="fab" aria-label="Nouvelle discussion">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </aside>
+
+    <section id="chat" class="chat" aria-label="Conversation">
+      <div id="chat-placeholder" class="placeholder">
+        <div class="logo big" aria-hidden="true">T</div>
+        <h2>Ticka</h2>
+        <p class="muted">Choisissez une discussion pour commencer.</p>
+      </div>
+
+      <div id="chat-view" class="chat-view" hidden>
+        <header class="bar chat-bar">
+          <button id="btn-back" class="icon-btn back" aria-label="Retour">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div id="chat-avatar" class="avatar" aria-hidden="true"></div>
+          <div class="chat-title">
+            <strong id="chat-name"></strong>
+            <span id="chat-status" class="status"></span>
+          </div>
+        </header>
+        <div id="messages" class="messages" role="log" aria-live="polite"></div>
+        <form id="composer" class="composer" autocomplete="off">
+          <textarea id="composer-input" rows="1" maxlength="4000" placeholder="Écrire un message" aria-label="Message"></textarea>
+          <button id="btn-send" class="send" type="submit" aria-label="Envoyer">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10l12 2-12 2z"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- Nouvelle discussion -->
+  <dialog id="dlg-new" class="dialog">
+    <form id="form-new" method="dialog" novalidate>
+      <h2>Nouvelle discussion</h2>
+      <label class="field">
+        <span>Numéro de téléphone du contact</span>
+        <input id="new-phone" type="tel" inputmode="tel" placeholder="+226 70 00 00 00" required>
+      </label>
+      <p id="new-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>Annuler</button>
+        <button type="submit" class="btn primary">Ouvrir</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Profil -->
+  <dialog id="dlg-profile" class="dialog">
+    <form id="form-profile" method="dialog" novalidate>
+      <h2>Mon profil</h2>
+      <p id="profile-phone" class="muted"></p>
+      <label class="field">
+        <span>Nom</span>
+        <input id="profile-name" type="text" maxlength="40" required>
+      </label>
+      <label class="field">
+        <span>Statut</span>
+        <input id="profile-about" type="text" maxlength="140" placeholder="Disponible">
+      </label>
+      <p id="profile-error" class="error" role="alert" hidden></p>
+      <button id="btn-notif" type="button" class="btn" hidden>Activer les notifications</button>
+      <div class="dialog-actions">
+        <button type="button" class="btn danger" id="btn-logout">Se déconnecter</button>
+        <button type="button" class="btn" data-close>Fermer</button>
+        <button type="submit" class="btn primary">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>
